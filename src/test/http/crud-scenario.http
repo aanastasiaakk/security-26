@@ -1,0 +1,44 @@
+### 1. Отримати всі рецепти
+GET http://localhost:8080/api/v1/recipes
+Authorization: Basic admin admin
+Accept: application/json
+###
+
+### 2. Створити новий рецепт
+POST http://localhost:8080/api/v1/recipes
+Authorization: Basic admin admin
+Content-Type: application/json
+
+{
+  "id": "10",
+  "name": "Банош",
+  "description": "Гуцульська кукурудзяна каша на сметані з бринзою та шкварками",
+  "cookingTimeMinutes": 30,
+  "difficulty": "Легкий"
+}
+###
+
+### 3. Оновити назву щойно створеного рецепта
+PUT http://localhost:8080/api/v1/recipes/10
+Authorization: Basic admin admin
+Content-Type: application/json
+
+{
+  "id": "10",
+  "name": "Банош з бринзою",
+  "description": "Гуцульська кукурудзяна каша на сметані, подається з бринзою та шкварками",
+  "cookingTimeMinutes": 35,
+  "difficulty": "Середній"
+}
+###
+
+### 4. Отримати оновлений рецепт за id
+GET http://localhost:8080/api/v1/recipes/10
+Authorization: Basic admin admin
+Accept: application/json
+###
+
+### 5. Видалити рецепт
+DELETE http://localhost:8080/api/v1/recipes/10
+Authorization: Basic admin admin
+###

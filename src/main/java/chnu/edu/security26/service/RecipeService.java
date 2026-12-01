@@ -1,25 +1,31 @@
 /**
  * @author Anastasiia Klyvchuk
  * @project security-26
- * @date 21.09.2026
+ * @date 01.12.2026
  */
 package chnu.edu.security26.service;
 
 import chnu.edu.security26.model.Recipe;
+import chnu.edu.security26.repository.RecipeRepository;
+import jakarta.annotation.PostConstruct;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class RecipeService {
 
-    private final List<Recipe> recipes = new ArrayList<>();
+    private final RecipeRepository recipeRepository;
 
-    public RecipeService() {
-        recipes.add(Recipe.builder()
+    @PostConstruct
+    public void init() {
+        recipeRepository.deleteAll();
+
+        recipeRepository.save(Recipe.builder()
                 .id("1")
                 .name("Борщ")
                 .description("Класичний український борщ з буряком та капустою")
@@ -27,7 +33,7 @@ public class RecipeService {
                 .difficulty("Середній")
                 .build());
 
-        recipes.add(Recipe.builder()
+        recipeRepository.save(Recipe.builder()
                 .id("2")
                 .name("Вареники з картоплею")
                 .description("Домашні вареники з картопляним пюре")
@@ -35,7 +41,7 @@ public class RecipeService {
                 .difficulty("Легкий")
                 .build());
 
-        recipes.add(Recipe.builder()
+        recipeRepository.save(Recipe.builder()
                 .id("3")
                 .name("Деруни")
                 .description("Смажені картопляні оладки зі сметаною")
@@ -45,35 +51,35 @@ public class RecipeService {
     }
 
     public List<Recipe> getAll() {
-        return recipes;
+        return recipeRepository.findAll();
     }
 
     public Optional<Recipe> getById(String id) {
-        return recipes.stream()
-                .filter(recipe -> recipe.getId().equals(id))
-                .findFirst();
+        return recipeRepository.findById(id);
     }
 
     public Recipe create(Recipe recipe) {
         if (recipe.getId() == null || recipe.getId().isBlank()) {
             recipe.setId(UUID.randomUUID().toString());
         }
-        recipes.add(recipe);
-        return recipe;
+        return recipeRepository.save(recipe);
     }
 
     public Optional<Recipe> update(String id, Recipe updatedRecipe) {
-        Optional<Recipe> existing = getById(id);
-        existing.ifPresent(recipe -> {
-            recipe.setName(updatedRecipe.getName());
-            recipe.setDescription(updatedRecipe.getDescription());
-            recipe.setCookingTimeMinutes(updatedRecipe.getCookingTimeMinutes());
-            recipe.setDifficulty(updatedRecipe.getDifficulty());
+        return recipeRepository.findById(id).map(existing -> {
+            existing.setName(updatedRecipe.getName());
+            existing.setDescription(updatedRecipe.getDescription());
+            existing.setCookingTimeMinutes(updatedRecipe.getCookingTimeMinutes());
+            existing.setDifficulty(updatedRecipe.getDifficulty());
+            return recipeRepository.save(existing);
         });
-        return existing;
     }
 
     public boolean delete(String id) {
-        return recipes.removeIf(recipe -> recipe.getId().equals(id));
+        if (recipeRepository.existsById(id)) {
+            recipeRepository.deleteById(id);
+            return true;
+        }
+        return false;
     }
 }
