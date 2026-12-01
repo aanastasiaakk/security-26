@@ -1,0 +1,48 @@
+### 1. admin -> /hello/admin (expect 200, доступ дозволено)
+GET http://localhost:8080/api/v1/hello/admin
+Authorization: Basic admin admin
+###
+
+### 2. admin -> /hello/user (expect 403, немає ролі USER)
+GET http://localhost:8080/api/v1/hello/user
+Authorization: Basic admin admin
+###
+
+### 3. admin -> /hello/man (expect 200, ADMIN або USER)
+GET http://localhost:8080/api/v1/hello/man
+Authorization: Basic admin admin
+###
+
+### 4. admin -> /hello/superadmin (expect 403, немає ролі SUPERADMIN)
+GET http://localhost:8080/api/v1/hello/superadmin
+Authorization: Basic admin admin
+###
+
+### 5. user -> /hello/user (expect 200, доступ дозволено)
+GET http://localhost:8080/api/v1/hello/user
+Authorization: Basic user user
+###
+
+### 6. user -> /hello/admin (expect 403, немає ролі ADMIN)
+GET http://localhost:8080/api/v1/hello/admin
+Authorization: Basic user user
+###
+
+### 7. user -> /hello/man (expect 200, ADMIN або USER)
+GET http://localhost:8080/api/v1/hello/man
+Authorization: Basic user user
+###
+
+### 8. superadmin -> /hello/superadmin (expect 200, доступ дозволено)
+GET http://localhost:8080/api/v1/hello/superadmin
+Authorization: Basic superadmin superadmin
+###
+
+### 9. superadmin -> /hello/man (expect 403, немає ролі ADMIN чи USER)
+GET http://localhost:8080/api/v1/hello/man
+Authorization: Basic superadmin superadmin
+###
+
+### 10. без авторизації -> /hello/admin (expect 401, не автентифікований)
+GET http://localhost:8080/api/v1/hello/admin
+###
