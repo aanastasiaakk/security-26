@@ -8,36 +8,45 @@ package chnu.edu.security26.config;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
     @Bean
-    public UserDetailsService userDetailsService() {
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
         UserDetails admin = User.builder()
                 .username("admin")
-                .password("{noop}admin")
+                .password(passwordEncoder.encode("admin"))
                 .roles("ADMIN")
                 .build();
 
         UserDetails user = User.builder()
                 .username("user")
-                .password("{noop}user")
+                .password(passwordEncoder.encode("user"))
                 .roles("USER")
                 .build();
 
         UserDetails superAdmin = User.builder()
                 .username("superadmin")
-                .password("{noop}superadmin")
+                .password(passwordEncoder.encode("superadmin"))
                 .roles("SUPERADMIN")
                 .build();
 
@@ -50,10 +59,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/index.html").permitAll()
-                        .requestMatchers("/api/v1/hello/admin").hasRole("ADMIN")
-                        .requestMatchers("/api/v1/hello/user").hasRole("USER")
-                        .requestMatchers("/api/v1/hello/superadmin").hasRole("SUPERADMIN")
-                        .requestMatchers("/api/v1/hello/man").hasAnyRole("ADMIN", "USER")
+                        // Доступ до /api/v1/hello/** тепер керується анотаціями
+                        // @PreAuthorize прямо над методами в HelloController,
+                        // а не через requestMatchers тут.
                         .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults());
 
